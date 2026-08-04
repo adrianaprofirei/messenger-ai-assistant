@@ -2,7 +2,7 @@
   "name": "Scheduled Follow-up (structure only)",
   "nodes": [
     {
-      "name": "La fiecare 10 min",
+      "name": "Every 10 Minutes",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -71,7 +71,7 @@
       }
     },
     {
-      "name": "Chiar s-a trimis?",
+      "name": "Send Confirmed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -105,7 +105,7 @@
     }
   ],
   "connections": {
-    "La fiecare 10 min": {
+    "Every 10 Minutes": {
       "main": [
         [
           {
@@ -142,14 +142,14 @@
       "main": [
         [
           {
-            "node": "Chiar s-a trimis?",
+            "node": "Send Confirmed?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Chiar s-a trimis?": {
+    "Send Confirmed?": {
       "main": [
         [
           {

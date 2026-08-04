@@ -223,9 +223,9 @@ A single `Respond to Webhook` and stop.
 ## Workflow 2 — scheduled follow-up (7 nodes)
 
 ```
-Every 10 min → Claim Due → Build Followup → Send Followup
-                                              → Chiar s-a trimis? ─true→ Mark Sent
-                                                                  └false→ Log Send Error
+Every 10 Minutes → Claim Due → Build Followup → Send Followup
+                                                  → Send Confirmed? ─yes→ Mark Sent
+                                                                    └no─→ Log Send Error
 ```
 
 A schedule trigger polls every ten minutes for conversations that have gone
@@ -238,8 +238,8 @@ follow-ups cost nothing to generate and cannot drift.
 **`Send Followup`** is set to continue on error rather than fail the execution,
 so a rejection from the API becomes an ordinary output item instead of a crash.
 
-**`Chiar s-a trimis?`** ("did it actually send?") checks whether the response
-contains a message id.
+**`Send Confirmed?`** checks whether the response actually contains a message id,
+rather than trusting that the request did not throw.
 
 **`Log Send Error`** is the part worth explaining. Before it existed, a rejected
 follow-up looked identical to a successful one: the send node swallowed the

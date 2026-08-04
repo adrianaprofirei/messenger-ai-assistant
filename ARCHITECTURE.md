@@ -3,24 +3,29 @@
 Structure-only export of two n8n workflows. Node parameters — queries, prompts,
 endpoints, credentials — are removed; only the graph remains.
 
+Shapes follow node role: rounded = trigger, diamond = branch, slanted = wait,
+cylinder = database, rectangle = external call or code. Dotted edges are model
+and memory attachments to the agent rather than flow.
+
 ## Conversation flow
 
-Single webhook, three branches. Inbound messages are batched per user before a
-reply is generated, so several messages sent in quick succession produce one
-answer instead of several.
+One webhook serves every connected Page and splits three ways: the verification
+handshake, a real inbound message, and everything else. Inbound messages are
+batched per sender before a reply is generated, so several messages sent in
+quick succession produce one answer instead of several.
 
 ```mermaid
 flowchart TD
-  Webhook([Webhook])
+  Webhook(["Webhook"])
   If{"If"}
   RespondtoWebhook["Respond to Webhook"]
-  AIAgent[["AI Agent"]]
+  AIAgent["AI Agent"]
   OpenAIChatModel["OpenAI Chat Model"]
   HTTPRequest["HTTP Request"]
   HasMessageText{"Has Message Text"}
   GetPageToken[("Get Page Token")]
   Ack200["Ack 200"]
-  PostgresChatMemory["Postgres Chat Memory"]
+  PostgresChatMemory[("Postgres Chat Memory")]
   IsNewComment{"Is New Comment"}
   AckComment200["Ack Comment 200"]
   GetPageComment[("Get Page (Comment)")]
@@ -28,25 +33,28 @@ flowchart TD
   SendCommentDM["Send Comment DM"]
   BufferMessage[("Buffer Message")]
   ClaimBatch[("Claim Batch")]
-  WaitSeen[/"Wait Seen"/]
-  MarkSeen["Mark Seen"]
-  WaitTyping[/"Wait Typing"/]
-  TypingOn["Typing On"]
-  WaitBatch[/"Wait Batch"/]
-  CollectBatch[("Collect Batch")]
   IsLeader{"Is Leader"}
   BuildMessage["Build Message"]
-  Webhook --> |GET| If
-  Webhook --> |POST| HasMessageText
-  If --> |true| RespondtoWebhook
+  subgraph GW["25-second grouping window — leader only"]
+    direction TB
+    WaitSeen[/"Wait Seen"/]
+    MarkSeen["Mark Seen"]
+    WaitTyping[/"Wait Typing"/]
+    TypingOn["Typing On"]
+    WaitBatch[/"Wait Batch"/]
+    CollectBatch[("Collect Batch")]
+  end
+  Webhook --> |GET verify| If
+  Webhook --> |POST events| HasMessageText
+  If --> |yes| RespondtoWebhook
   OpenAIChatModel -.-> AIAgent
   AIAgent --> BuildMessage
-  HasMessageText --> |true| Ack200
-  HasMessageText --> |false| IsNewComment
+  HasMessageText --> |yes| Ack200
+  HasMessageText --> |no| IsNewComment
   GetPageToken --> BufferMessage
   Ack200 --> GetPageToken
-  IsNewComment --> |true| AckComment200
-  IsNewComment --> |false| RespondtoWebhook
+  IsNewComment --> |yes| AckComment200
+  IsNewComment --> |no| RespondtoWebhook
   AckComment200 --> GetPageComment
   GetPageComment --> BuildGreeting
   BuildGreeting --> SendCommentDM
@@ -59,40 +67,67 @@ flowchart TD
   TypingOn --> WaitBatch
   WaitBatch --> CollectBatch
   CollectBatch --> AIAgent
-  IsLeader --> |true| WaitSeen
+  IsLeader --> |yes| WaitSeen
   BuildMessage --> HTTPRequest
+  classDef trigger  stroke:#2563eb,stroke-width:2px
+  classDef decision stroke:#d97706,stroke-width:2px
+  classDef wait     stroke:#7c3aed,stroke-width:2px
+  classDef store    stroke:#0891b2,stroke-width:2px
+  classDef ext      stroke:#059669,stroke-width:2px
+  classDef ai       stroke:#dc2626,stroke-width:2px
+  class Webhook trigger
+  class If,HasMessageText,IsNewComment,IsLeader decision
+  class WaitSeen,WaitTyping,WaitBatch wait
+  class GetPageToken,PostgresChatMemory,GetPageComment,BufferMessage,ClaimBatch,CollectBatch store
+  class RespondtoWebhook,HTTPRequest,Ack200,AckComment200,SendCommentDM,MarkSeen,TypingOn ext
+  class AIAgent,OpenAIChatModel ai
 ```
 
-**Message grouping.** `Claim Batch` elects one leader per user via an
+**Message grouping.** `Claim Batch` elects one leader per sender via an
 `INSERT … ON CONFLICT DO NOTHING`; non-leaders exit at `Is Leader`. The leader
-holds the conversation open across a 12s + 5s + 8s = **25 second** window,
-marking the thread seen and showing a typing indicator while later messages
-accumulate, then drains them in order.
+holds the conversation open across the 12s + 5s + 8s = **25 second** window
+above, marking the thread seen and showing a typing indicator while later
+messages accumulate, then drains them in order.
 
-That 25s figure is load-bearing elsewhere: container `stop_grace_period` must
-exceed it or a deploy kills conversations mid-window, and worker concurrency has
-to account for each conversation holding its slot for the full 25s rather than
-the ~2s of actual work.
+That 25s figure is load-bearing outside the workflow. The container stop grace
+period must exceed it or a deploy kills conversations mid-window, and worker
+concurrency has to assume each conversation holds a slot for the full 25s rather
+than the ~2s of actual work.
+
+Note that `Respond to Webhook` is reached from two directions — it echoes the
+challenge during verification, and it is also where non-message events are
+discarded.
 
 ## Scheduled follow-up
 
 ```mermaid
 flowchart LR
-  Lafiecare10min([La fiecare 10 min])
+  Every10Minutes(["Every 10 Minutes"])
   ClaimDue[("Claim Due")]
   BuildFollowup["Build Followup"]
   SendFollowup["Send Followup"]
   MarkSent[("Mark Sent")]
-  Chiarsatrimis{"Chiar s-a trimis?"}
+  SendConfirmed{"Send Confirmed?"}
   LogSendError[("Log Send Error")]
-  Lafiecare10min --> ClaimDue
+  Every10Minutes --> ClaimDue
   ClaimDue --> BuildFollowup
   BuildFollowup --> SendFollowup
-  SendFollowup --> Chiarsatrimis
-  Chiarsatrimis --> |true| MarkSent
-  Chiarsatrimis --> |false| LogSendError
+  SendFollowup --> SendConfirmed
+  SendConfirmed --> |yes| MarkSent
+  SendConfirmed --> |no| LogSendError
+  classDef trigger  stroke:#2563eb,stroke-width:2px
+  classDef decision stroke:#d97706,stroke-width:2px
+  classDef wait     stroke:#7c3aed,stroke-width:2px
+  classDef store    stroke:#0891b2,stroke-width:2px
+  classDef ext      stroke:#059669,stroke-width:2px
+  classDef ai       stroke:#dc2626,stroke-width:2px
+  class Every10Minutes trigger
+  class SendConfirmed decision
+  class ClaimDue,MarkSent,LogSendError store
+  class SendFollowup ext
 ```
 
-Polls for due rows, sends, and records the outcome. The false branch of the
-send-check writes the provider's rejection reason to the row, so failures are
-diagnosable after the fact rather than disappearing into a successful execution.
+Polls for due rows, sends, and records the outcome. The false branch of
+`Send Confirmed?` writes the provider's rejection reason to the row, so failures
+are diagnosable after the fact rather than disappearing into an execution that
+reports success.
