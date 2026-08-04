@@ -1,0 +1,17 @@
+# Nothing from the live stack belongs in this repo. These patterns exist so an
+# accidental copy cannot be committed.
+.env
+.env.*
+*.key
+config
+backups/
+migrate/
+*.sql
+*.dump
+*.jsonl
+entities.zip
+
+# Full workflow exports — these carry queries, prompts, endpoints and
+# credential references. Only *.structure.json is publishable.
+*.full.json
+!*.structure.json

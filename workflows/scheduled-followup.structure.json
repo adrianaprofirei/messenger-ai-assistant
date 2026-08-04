@@ -1,0 +1,175 @@
+{
+  "name": "Scheduled Follow-up (structure only)",
+  "nodes": [
+    {
+      "name": "La fiecare 10 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Claim Due",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery"
+      }
+    },
+    {
+      "name": "Build Followup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Send Followup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "sendQuery": true,
+        "sendBody": true,
+        "specifyBody": "json"
+      }
+    },
+    {
+      "name": "Mark Sent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery"
+      }
+    },
+    {
+      "name": "Chiar s-a trimis?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "looseTypeValidation": true,
+        "conditions": {
+          "_redacted": "predicate values removed",
+          "count": 1,
+          "combinator": "and",
+          "operators": [
+            "string:notEmpty"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Log Send Error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1120,
+        176
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery"
+      }
+    }
+  ],
+  "connections": {
+    "La fiecare 10 min": {
+      "main": [
+        [
+          {
+            "node": "Claim Due",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Due": {
+      "main": [
+        [
+          {
+            "node": "Build Followup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Followup": {
+      "main": [
+        [
+          {
+            "node": "Send Followup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Followup": {
+      "main": [
+        [
+          {
+            "node": "Chiar s-a trimis?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chiar s-a trimis?": {
+      "main": [
+        [
+          {
+            "node": "Mark Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Send Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "meta": {
+    "note": "Structure-only export. All node parameters carrying logic, content, endpoints or credentials have been removed. Not runnable as-is."
+  }
+}

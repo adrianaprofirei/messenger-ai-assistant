@@ -1,0 +1,634 @@
+{
+  "name": "Messenger Conversation Flow (structure only)",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -736,
+        176
+      ],
+      "parameters": {
+        "multipleMethods": true,
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -288,
+        -16
+      ],
+      "parameters": {
+        "conditions": {
+          "_redacted": "predicate values removed",
+          "count": 2,
+          "combinator": "and",
+          "operators": [
+            "string:equals",
+            "string:equals"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -64,
+        -16
+      ],
+      "parameters": {
+        "respondWith": "text"
+      }
+    },
+    {
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2176,
+        176
+      ],
+      "parameters": {
+        "promptType": "define"
+      }
+    },
+    {
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2192,
+        400
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2528,
+        176
+      ],
+      "parameters": {
+        "method": "POST",
+        "sendQuery": true,
+        "sendBody": true,
+        "specifyBody": "json"
+      }
+    },
+    {
+      "name": "Has Message Text",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -512,
+        272
+      ],
+      "parameters": {
+        "conditions": {
+          "_redacted": "predicate values removed",
+          "count": 1,
+          "combinator": "and",
+          "operators": [
+            "string:notEmpty"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Page Token",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        176
+      ],
+      "parameters": {
+        "operation": "get",
+        "limit": 1
+      }
+    },
+    {
+      "name": "Ack 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -288,
+        176
+      ],
+      "parameters": {
+        "respondWith": "text"
+      }
+    },
+    {
+      "name": "Postgres Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        2320,
+        400
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "contextWindowLength": 8
+      }
+    },
+    {
+      "name": "Is New Comment",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -288,
+        368
+      ],
+      "parameters": {
+        "conditions": {
+          "_redacted": "predicate values removed",
+          "count": 4,
+          "combinator": "and",
+          "operators": [
+            "string:equals",
+            "string:equals",
+            "string:equals",
+            "string:notEquals"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Ack Comment 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -64,
+        416
+      ],
+      "parameters": {
+        "respondWith": "text"
+      }
+    },
+    {
+      "name": "Get Page (Comment)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        416
+      ],
+      "parameters": {
+        "operation": "get",
+        "limit": 1
+      }
+    },
+    {
+      "name": "Build Greeting",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        384,
+        416
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Send Comment DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        608,
+        416
+      ],
+      "parameters": {
+        "method": "POST",
+        "sendQuery": true,
+        "sendBody": true,
+        "specifyBody": "json"
+      }
+    },
+    {
+      "name": "Buffer Message",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        160,
+        176
+      ],
+      "parameters": {
+        "operation": "executeQuery"
+      }
+    },
+    {
+      "name": "Claim Batch",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        384,
+        176
+      ],
+      "parameters": {
+        "operation": "executeQuery"
+      }
+    },
+    {
+      "name": "Wait Seen",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        176
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 12,
+        "unit": "seconds"
+      }
+    },
+    {
+      "name": "Mark Seen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1056,
+        176
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "sendQuery": true,
+        "sendBody": true,
+        "specifyBody": "json"
+      }
+    },
+    {
+      "name": "Wait Typing",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        176
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 5,
+        "unit": "seconds"
+      }
+    },
+    {
+      "name": "Typing On",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1504,
+        176
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "sendQuery": true,
+        "sendBody": true,
+        "specifyBody": "json"
+      }
+    },
+    {
+      "name": "Wait Batch",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1728,
+        176
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 8,
+        "unit": "seconds"
+      }
+    },
+    {
+      "name": "Collect Batch",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1952,
+        176
+      ],
+      "parameters": {
+        "operation": "executeQuery"
+      }
+    },
+    {
+      "name": "Is Leader",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        176
+      ],
+      "parameters": {
+        "looseTypeValidation": true,
+        "conditions": {
+          "_redacted": "predicate values removed",
+          "count": 1,
+          "combinator": "and",
+          "operators": [
+            "string:notEmpty"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Build Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1270,
+        304
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has Message Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Build Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "Has Message Text": {
+      "main": [
+        [
+          {
+            "node": "Ack 200",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is New Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Page Token": {
+      "main": [
+        [
+          {
+            "node": "Buffer Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ack 200": {
+      "main": [
+        [
+          {
+            "node": "Get Page Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is New Comment": {
+      "main": [
+        [
+          {
+            "node": "Ack Comment 200",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ack Comment 200": {
+      "main": [
+        [
+          {
+            "node": "Get Page (Comment)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Page (Comment)": {
+      "main": [
+        [
+          {
+            "node": "Build Greeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Greeting": {
+      "main": [
+        [
+          {
+            "node": "Send Comment DM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer Message": {
+      "main": [
+        [
+          {
+            "node": "Claim Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Batch": {
+      "main": [
+        [
+          {
+            "node": "Is Leader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Seen": {
+      "main": [
+        [
+          {
+            "node": "Mark Seen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Seen": {
+      "main": [
+        [
+          {
+            "node": "Wait Typing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Typing": {
+      "main": [
+        [
+          {
+            "node": "Typing On",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Typing On": {
+      "main": [
+        [
+          {
+            "node": "Wait Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Batch": {
+      "main": [
+        [
+          {
+            "node": "Collect Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Batch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Leader": {
+      "main": [
+        [
+          {
+            "node": "Wait Seen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Build Message": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "meta": {
+    "note": "Structure-only export. All node parameters carrying logic, content, endpoints or credentials have been removed. Not runnable as-is."
+  }
+}
