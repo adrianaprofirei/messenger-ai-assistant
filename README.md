@@ -24,16 +24,16 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the generated flow diagrams.
 ## Scale
 
 It runs in production. Everything below was learned by operating it, not by
-reading about it.
+reading about it. Totals as of 17 November 2026.
 
 | | |
 |---|---|
-| Connected Pages | **43**, all served by a single webhook endpoint |
+| Connected Pages | **98**, all served by a single webhook endpoint |
 | Languages | 3, selected per Page from configuration |
-| Throughput | **~8,200 executions/hour** off-peak, **14,100/hour** at measured peak |
-| Conversations | 4,394 distinct people, 46,822 stored messages |
-| Follow-ups delivered | 2,680 |
-| Hardware | **2 vCPU, 3.7 GiB RAM, no swap** — one box, every container memory-capped |
+| Throughput | **14,100 executions/hour** at measured peak, **2.1 million+** executions to date |
+| Conversations | 22,305 distinct people, 218,466 stored messages |
+| Follow-ups delivered | 20,781 |
+| Hardware | **2 vCPU, 3.7 GiB RAM, 2 GiB swap** — one box, every container memory-capped |
 
 Two of those numbers belong side by side: roughly **14,100 executions per hour
 against a few hundred real conversations**. That gap is the design problem. The
@@ -230,7 +230,9 @@ Every 10 Minutes → Claim Due → Build Followup → Send Followup
 
 A schedule trigger polls every ten minutes for conversations that have gone
 quiet past a threshold and are due for a nudge, with a capped number of attempts
-per person.
+per person. There are two nudges: the first about six hours after the person's
+last message, and a softer second one twelve hours after that, so both land
+inside Messenger's 24-hour messaging window.
 
 **`Build Followup`** composes fixed per-language text — no model call, so
 follow-ups cost nothing to generate and cannot drift.
