@@ -30,7 +30,7 @@ reading about it. Totals as of 17 November 2026.
 |---|---|
 | Connected Pages | **98**, all served by a single webhook endpoint |
 | Languages | 3, selected per Page from configuration |
-| Throughput | **14,100 executions/hour** at measured peak, **2.1 million+** executions to date |
+| Throughput | **14,100 executions/hour** at measured peak, **2.2 million+** executions to date |
 | Conversations | 22,305 distinct people, 218,466 stored messages |
 | Follow-ups delivered | 20,781 |
 | Hardware | **2 vCPU, 3.7 GiB RAM, 2 GiB swap** — one box, every container memory-capped |
