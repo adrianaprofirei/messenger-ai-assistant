@@ -1,5 +1,7 @@
 # Messenger Automation — an AI conversation agent for Facebook Pages
 
+> **This repository is the workflow half** of the system: the n8n flows that receive, batch and answer messages. The production infrastructure it runs on (Docker Compose, n8n queue mode, Redis, Postgres, nginx, Cloudflare) is in **[messenger-ai-assistant-infra](https://github.com/adrianaprofirei/messenger-ai-assistant-infra)**.
+
 A Facebook Messenger assistant built on [n8n](https://n8n.io), aimed at letting a
 business hold real conversations with potential customers at scale.
 
